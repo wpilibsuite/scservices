@@ -10,6 +10,7 @@
 #include <net/if.h>
 #include <sys/ioctl.h>
 
+#include <chrono>
 #include <filesystem>
 
 #include <wpi/net/EventLoopRunner.hpp>
@@ -49,7 +50,7 @@
 #include "SystemDUsbMonitor.h"
 
 struct ExpansionHubState {
-    uint64_t lastLoop = wpi::util::Now();
+    int64_t lastLoop = wpi::util::Now();
 
     int socketHandle{-1};
 
@@ -277,24 +278,25 @@ void ExpansionHubState::OnUpdate(bool canEnable) {
     }
 
     auto now = wpi::util::Now();
-    auto delta = now - lastLoop;
+    auto delta = std::chrono::nanoseconds{now - lastLoop};
 
     bool allowSend = currentHub->AllowSend();
 
-    if (!allowSend && delta < 1000000) {
+    if (!allowSend && delta < std::chrono::seconds{1}) {
         printf("Skipping due to outstanding\n");
         ntStore.numMissedSendLoops++;
         ntStore.numMissedSendLoopsPublisher.Set(ntStore.numMissedSendLoops);
         return;
-    } else if (!allowSend && delta >= 1000000) {
+    } else if (!allowSend) {
         printf("1 second timeout. Attempting to recover\n");
         currentHub->Recover();
     }
 
     lastLoop = now;
 
-    if (delta > 23000) {
-        printf("Delta time %lu\n", delta);
+    if (delta > std::chrono::milliseconds{23}) {
+        auto micros = std::chrono::duration_cast<std::chrono::microseconds>(delta);
+        printf("Delta time %ld\n", micros.count());
     }
 
     currentHub->StartTransaction(canEnable);

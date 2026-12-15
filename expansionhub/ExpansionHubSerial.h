@@ -79,7 +79,7 @@ struct ExpansionHubSerial {
     eh::ReceiveStateMachine stateMachine{
         [this](auto data, auto crc) { HandlePayload(data, crc); }};
 
-    uint64_t discoverStartTime{0};
+    int64_t discoverStartTime{0};
     std::optional<uint8_t> address{};
     std::optional<uint16_t> packetInterfaceId{};
 
@@ -91,7 +91,7 @@ struct ExpansionHubSerial {
     uint8_t txBuffer[1024];
 
     std::string serialPath;
-    uint64_t lastLoop;
+    int64_t lastLoop;
     bool canEnable{false};
     bool deviceReset{false};
 
