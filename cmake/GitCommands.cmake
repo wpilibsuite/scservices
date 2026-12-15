@@ -25,23 +25,29 @@ function(get_git_dir DIRECTORY OUTPUT_VAR)
 endfunction()
 
 function(get_git_current_hash DIRECTORY OUTPUT_VAR)
-    execute_process(
-        COMMAND
-            ${GIT_EXECUTABLE} rev-parse --verify HEAD
-        WORKING_DIRECTORY
-            ${DIRECTORY}
-        RESULT_VARIABLE
-            GIT_CURRENT_HASH_RESULT
-        OUTPUT_VARIABLE
-            GIT_CURRENT_HASH_OUTPUT
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-    )
+    if (${OUTPUT_VAR})
+        return()
+    endif()
 
-    if (NOT ("${GIT_CURRENT_HASH_RESULT}" STREQUAL "0"))
-        message(STATUS ${GIT_CURRENT_HASH_OUTPUT})
-        message(STATUS "Failed to get ${DIRECTORY} git hash")
+    if (EXISTS "${DIRECTORY}/.git")
+        execute_process(
+            COMMAND ${GIT_EXECUTABLE} rev-parse --verify HEAD
+            WORKING_DIRECTORY ${DIRECTORY}
+            RESULT_VARIABLE GIT_CURRENT_HASH_RESULT
+            OUTPUT_VARIABLE GIT_CURRENT_HASH_OUTPUT
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+        )
+        if ("${GIT_CURRENT_HASH_RESULT}" STREQUAL "0")
+            set(${OUTPUT_VAR} ${GIT_CURRENT_HASH_OUTPUT} PARENT_SCOPE)
+            return()
+        endif()
+    endif()
+
+    set(_EXPORT_HASH "$Format:%H$")
+    if (_EXPORT_HASH MATCHES "^[0-9a-fA-F]+$")
+        set(${OUTPUT_VAR} "${_EXPORT_HASH}" PARENT_SCOPE)
     else()
-        set(${OUTPUT_VAR} ${GIT_CURRENT_HASH_OUTPUT} PARENT_SCOPE)
+        message(STATUS "Failed to get ${DIRECTORY} git hash")
     endif()
 endfunction()
 
