@@ -49,7 +49,8 @@ endif()
 
 string(TIMESTAMP BUILD_CURRENT_TIMESTAMP UTC)
 
-if (MSVC)
+# Avoid using a parent repository's remote for Source Link in source archives.
+if (MSVC AND EXISTS "${PROJECT_SOURCE_DIR}/.git")
     if ("${CMAKE_C_COMPILER_VERSION}" VERSION_GREATER_EQUAL "19.20")
         include(${PROJECT_SOURCE_DIR}/cmake/SourceLink.cmake)
         file(TO_NATIVE_PATH "${PROJECT_BINARY_DIR}/source_link.json" SOURCE_LINK_JSON)
