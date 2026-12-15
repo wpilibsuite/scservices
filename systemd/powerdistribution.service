@@ -1,0 +1,12 @@
+[Unit]
+Description=powerdistribution
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/PowerDistributionDaemon
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

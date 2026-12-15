@@ -1,10 +1,10 @@
 [Unit]
-Description=ExpansionHub
+Description=radiodaemon
 After=network.target
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/ExpansionHubDaemon
+ExecStart=/usr/bin/RadioDaemon
 Restart=always
 RestartSec=3
 

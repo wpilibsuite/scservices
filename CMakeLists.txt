@@ -96,6 +96,7 @@ add_subdirectory(radio)
 if (MRC_BUILD)
 add_subdirectory(powerdistribution)
 add_subdirectory(expansionhub)
+add_subdirectory(systemd)
 endif()
 
 if (MRC_BUILD)

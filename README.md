@@ -6,6 +6,12 @@ Currently, allwpilib is a submodule for all builds. However eventually we plan o
 
 ## Services
 
+With `MRC_BUILD=ON` and the install prefix set to `/usr`, CMake installs the three daemons in `/usr/bin` and their systemd units in `/usr/lib/systemd/system`. The `80-scservices.preset` file in `/usr/lib/systemd/system-preset` enables all three when the image build runs `systemctl preset-all`.
+
+### ExpansionHub
+
+This service controls motors and servos on USB-connected Expansion Hubs and publishes their status to NetworkTables.
+
 ### PowerDistribution
 
 This service reads the Power Distribution can data, and sends that data to the DS service. That service then sends the data to the DS allowing integrated logging.
