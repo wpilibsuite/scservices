@@ -3,12 +3,17 @@
 #endif
 #include <stdio.h>
 
+#include <cerrno>
+#include <cstring>
+
 #include "version.h"
 
 #include <linux/can.h>
 #include <linux/can/raw.h>
 #include <net/if.h>
 #include <sys/ioctl.h>
+#include <sys/socket.h>
+#include <unistd.h>
 
 #include <wpi/net/EventLoopRunner.hpp>
 #include <wpi/net/uv/Poll.hpp>
@@ -169,7 +174,6 @@ bool CanState::startUvLoop(unsigned bus, const wpi::nt::NetworkTableInstance& nt
             int rVal = read(fd, &frame, sizeof(frame));
 
             if (rVal != CAN_MTU && rVal != CANFD_MTU) {
-                // TODO Error handling, do we need to reopen the socket?
                 return;
             }
 
@@ -185,6 +189,24 @@ bool CanState::startUvLoop(unsigned bus, const wpi::nt::NetworkTableInstance& nt
             handleCanFrame(frame);
         }
     });
+
+    poll->error.connect(
+        [poll = poll.get(), fd = socketHandle](wpi::net::uv::Error error) {
+            if (error.code() != UV_EBADF) {
+                return;
+            }
+
+            // A bitrate change takes the link down, but the socket stays bound.
+            // libuv stops polling on POLLERR. Clear any pending link error
+            // before rearming, even if a read already consumed it.
+            int socketError;
+            socklen_t errorLen = sizeof(socketError);
+            int result =
+                getsockopt(fd, SOL_SOCKET, SO_ERROR, &socketError, &errorLen);
+            if (result == 0 && (socketError == ENETDOWN || socketError == 0)) {
+                poll->Start(UV_READABLE);
+            }
+        });
 
     poll->Start(UV_READABLE);
 

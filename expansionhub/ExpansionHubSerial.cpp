@@ -2,6 +2,8 @@
 
 #include "stdio.h"
 
+#include <chrono>
+
 #include "wpi/util/timestamp.hpp"
 
 #define MAX_NUM_OUTSTANDING_MESSAGES 8
@@ -17,7 +19,7 @@
 #define BATTERY_ADC 13
 #define POWER_CONVERSION 32767
 
-#define MESSAGE_TIMEOUT 1000000
+static constexpr auto MESSAGE_TIMEOUT = std::chrono::seconds{1};
 
 using namespace eh;
 
@@ -122,7 +124,7 @@ void ExpansionHubSerial::SetCallbacks(std::function<void(bool, bool)> doOnSendCo
 
 void ExpansionHubSerial::RunDiscoverInternal() {
     auto now = wpi::util::Now();
-    auto delta = now - discoverStartTime;
+    auto delta = std::chrono::nanoseconds{now - discoverStartTime};
 
     // Don't try again
     if (delta <= MESSAGE_TIMEOUT) {
@@ -136,7 +138,7 @@ void ExpansionHubSerial::RunDiscoverInternal() {
 
 void ExpansionHubSerial::RunInterfacePacketIdInternal() {
     auto now = wpi::util::Now();
-    auto delta = now - discoverStartTime;
+    auto delta = std::chrono::nanoseconds{now - discoverStartTime};
 
     // Don't try again
     if (delta <= MESSAGE_TIMEOUT) {
@@ -156,7 +158,7 @@ void ExpansionHubSerial::RunInterfacePacketIdInternal() {
 
 void ExpansionHubSerial::RunFtdiConfigureInternal() {
     auto now = wpi::util::Now();
-    auto delta = now - discoverStartTime;
+    auto delta = std::chrono::nanoseconds{now - discoverStartTime};
 
     // Don't try again
     if (delta <= MESSAGE_TIMEOUT) {
@@ -393,8 +395,9 @@ void ExpansionHubSerial::CheckForStateAdvance(MessageNumbers messageNumber, size
             printf("Commands did not occur this loop\n");
         }
         // Done ready to send
-        auto delta = wpi::util::Now() - lastLoop;
-        ntStore->transactionTimePublisher.Set(delta);
+        auto delta = std::chrono::nanoseconds{wpi::util::Now() - lastLoop};
+        ntStore->transactionTimePublisher.Set(
+            std::chrono::duration_cast<std::chrono::microseconds>(delta).count());
         sendState = SendState::ReadyToSend;
     }
 }

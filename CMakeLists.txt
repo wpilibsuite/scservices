@@ -13,6 +13,11 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 cmake_minimum_required(VERSION 3.21)
 
+# Avoid linking wpiutil twice on platforms that can deduplicate static libraries.
+if(POLICY CMP0156)
+    cmake_policy(SET CMP0156 NEW)
+endif()
+
 project(scservices)
 
 # Set default build type to release with debug info (i.e. release mode optimizations
@@ -26,17 +31,9 @@ option(BUILD_SHARED_LIBS "Build with shared libs (needed for JNI)" OFF)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-option(WITH_NTCORE "Include ntcore" ON)
-option(WITH_JAVA "Include java and JNI in the build" OFF)
-option(WITH_CSCORE "Build cscore (needs OpenCV)" OFF)
-option(WITH_WPIMATH "Build wpimath" ON)
-option(WITH_WPILIB "Build hal, wpilibc/j, and myRobot (needs OpenCV)" OFF)
-option(WITH_OLD_COMMANDS "Build old commands" OFF)
-option(WITH_EXAMPLES "Build examples" OFF)
-option(WITH_TESTS "Build unit tests (requires internet connection)" OFF)
-option(WITH_GUI "Build GUI items" OFF)
-option(WITH_SIMULATION_MODULES "Build simulation modules" OFF)
-option(WITH_PROTOBUF "Build protobuf support" OFF)
+option(WPILIB_WITH_CSCORE "Build cscore (needs OpenCV)" OFF)
+option(WPILIB_WITH_WPILIB "Build HAL, wpilibc, drivers, and developerRobot" OFF)
+option(WPILIB_WITH_SIMULATION_MODULES "Build simulation modules" OFF)
 
 include(${PROJECT_SOURCE_DIR}/cmake/GitCommands.cmake)
 get_git_current_hash(${PROJECT_SOURCE_DIR} BUILD_CURRENT_GIT_HASH)
